@@ -1,10 +1,18 @@
 package gr.horostrata.backend.dance;
 
+import java.util.HashSet;
+import java.util.Set;
+
+import gr.horostrata.backend.region.Region;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 
 @Entity
 public class Dance {
@@ -18,6 +26,14 @@ public class Dance {
 
     private String rhythm;
     private String description;
+
+    @ManyToMany
+    @JoinTable(
+    name = "dance_region",
+    joinColumns = @JoinColumn(name = "dance_id"),
+    inverseJoinColumns = @JoinColumn(name = "region_id")
+    )
+        private Set<Region> regions = new HashSet<>();
 
     protected Dance() {}
 

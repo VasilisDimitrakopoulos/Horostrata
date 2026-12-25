@@ -33,3 +33,15 @@ VALUES ('Πεντοζάλι', '2/4');
 
 INSERT INTO dance (name, rhythm)
 VALUES ('Μαλεβιζιώτης', '2/4');
+
+INSERT INTO dance_region (dance_id, region_id)
+VALUES (1, 2);
+
+INSERT INTO dance_region (dance_id, region_id)
+VALUES (1, 4);
+
+INSERT INTO dance_region (dance_id, region_id)
+VALUES (3, 1);
+
+INSERT INTO dance_region (dance_id, region_id)
+VALUES (4, 1);
