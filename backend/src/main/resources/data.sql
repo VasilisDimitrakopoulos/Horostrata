@@ -11,7 +11,7 @@ INSERT INTO region (name, description)
 VALUES ('Πελοπόννησος', '');
 
 INSERT INTO region (name, description) 
-VALUES ('Ανατoλική Ρωμυλία', '');
+VALUES ('Ανατολική Ρωμυλία', '');
 
 INSERT INTO region (name, description) 
 VALUES ('Μακεδονία', '');
