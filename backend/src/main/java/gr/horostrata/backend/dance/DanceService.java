@@ -23,4 +23,8 @@ public class DanceService {
         return danceRepository.findById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
+
+    public List<Dance> getDancesByRegion(Long regionId) {
+        return danceRepository.findByRegionsId(regionId);
+    }
 }
