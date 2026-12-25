@@ -21,3 +21,15 @@ VALUES ('Επτάνησα', '');
 
 INSERT INTO region (name, description) 
 VALUES ('Κυκλάδες', '');
+
+INSERT INTO dance (name, rhythm)
+VALUES ('Τσάμικο', '3/4');
+
+INSERT INTO dance (name, rhythm)
+VALUES ('Χασαποσέρβικο', '2/4');
+
+INSERT INTO dance (name, rhythm)
+VALUES ('Πεντοζάλι', '2/4');
+
+INSERT INTO dance (name, rhythm)
+VALUES ('Μαλεβιζιώτης', '2/4');
