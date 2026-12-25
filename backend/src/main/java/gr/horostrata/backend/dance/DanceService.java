@@ -2,7 +2,9 @@ package gr.horostrata.backend.dance;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class DanceService {
@@ -15,5 +17,10 @@ public class DanceService {
 
     public List<Dance> getAllDances() {
         return danceRepository.findAll();
+    }
+
+    public Dance getDanceById(Long id) {
+        return danceRepository.findById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 }

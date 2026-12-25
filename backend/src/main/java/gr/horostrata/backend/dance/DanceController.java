@@ -3,6 +3,7 @@ package gr.horostrata.backend.dance;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,4 +21,9 @@ public class DanceController {
     public List<Dance> getDances() {
         return danceService.getAllDances();
     }
+
+    @GetMapping("/{id}")
+    public Dance getDance(@PathVariable Long id) {
+    return danceService.getDanceById(id);
+}
 }
