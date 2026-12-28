@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <title>Horostrata</title>
+</head>
+<body>
+    <h1>Horostrata</h1>
+    <h2>Περιοχές</h2>
+    <ul id="regions"></ul>
+
+    <script>
+        async function loadRegions() {
+            const response = await fetch("/api/regions");
+            const regions = await response.json();
+
+            const list = document.getElementById("regions");
+            for (const region of regions) {
+                const item = document.createElement("li");
+                item.textContent = region.name;
+                list.appendChild(item);
+            }
+        }
+
+        loadRegions();
+    </script>
+</body>
+</html>
