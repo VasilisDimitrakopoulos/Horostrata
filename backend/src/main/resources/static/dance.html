@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Horostrata</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <a href="/">Horostrata</a>
+    </header>
+
+    <main class="dance-page">
+        <a class="back" href="/">← Όλες οι περιοχές</a>
+        <h1 id="name"></h1>
+        <p id="details" class="intro" hidden></p>
+
+        <div id="content" class="dance-content" hidden>
+            <section class="songs-section">
+                <h2>Τραγούδια</h2>
+                <div id="player" class="player" hidden>
+                    <button id="play" type="button" aria-label="Αναπαραγωγή">
+                        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path id="play-icon" d="M7 4 20 12 7 20Z"></path></svg>
+                    </button>
+                    <div class="player-info">
+                        <div class="player-top">
+                            <span id="now-title"></span>
+                            <span id="time" class="muted">0:00</span>
+                        </div>
+                        <div id="now-artist" class="muted"></div>
+                        <input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="Θέση στο τραγούδι">
+                    </div>
+                </div>
+                <p id="message" role="status"></p>
+                <ol id="songs"></ol>
+            </section>
+
+            <div id="extras" class="extras">
+                <section id="about" hidden>
+                    <h2>Για τον χορό</h2>
+                    <p id="description"></p>
+                </section>
+                <section id="video" hidden>
+                    <h2>Βίντεο από σεμινάριο</h2>
+                    <iframe id="video-frame" title="Βίντεο από σεμινάριο" allowfullscreen
+                            referrerpolicy="strict-origin-when-cross-origin"></iframe>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <script src="api.js"></script>
+    <script>
+        const PLAY_ICON = "M7 4 20 12 7 20Z";
+        const PAUSE_ICON = "M6 4H10V20H6ZM14 4H18V20H14Z";
+
+        const danceId = new URLSearchParams(window.location.search).get("id");
+        const audio = new Audio();
+        const playButton = document.getElementById("play");
+        const seek = document.getElementById("seek");
+        const message = document.getElementById("message");
+
+        // 189 δευτερόλεπτα -> "3:09"
+        function formatTime(seconds) {
+            const whole = Math.floor(seconds);
+            return Math.floor(whole / 60) + ":" + String(whole % 60).padStart(2, "0");
+        }
+
+        function showTime() {
+            const duration = Number.isFinite(audio.duration) ? audio.duration : 0;
+            const text = formatTime(audio.currentTime) + " / " + formatTime(duration);
+            seek.max = Math.floor(duration);
+            seek.value = Math.floor(audio.currentTime);
+            seek.style.setProperty("--progress", (duration ? audio.currentTime / duration * 100 : 0) + "%");
+            seek.setAttribute("aria-valuetext", text);
+            document.getElementById("time").textContent = text;
+        }
+
+        function showPlaying(playing) {
+            document.getElementById("play-icon").setAttribute("d", playing ? PAUSE_ICON : PLAY_ICON);
+            playButton.setAttribute("aria-label", playing ? "Παύση" : "Αναπαραγωγή");
+        }
+
+        function play() {
+            audio.play().catch(() => {}); // αν λείπει το αρχείο, το μήνυμα βγαίνει από το "error"
+        }
+
+        function selectSong(song, button) {
+            for (const other of document.querySelectorAll("#songs button")) {
+                other.setAttribute("aria-pressed", other === button);
+            }
+            message.textContent = "";
+            document.getElementById("now-title").textContent = song.title;
+            document.getElementById("now-artist").textContent = song.artist;
+            audio.src = "/" + encodeURIComponent(song.fileName);
+            showTime();
+        }
+
+        playButton.addEventListener("click", () => audio.paused ? play() : audio.pause());
+        seek.addEventListener("input", () => { audio.currentTime = seek.value; });
+        audio.addEventListener("play", () => showPlaying(true));
+        audio.addEventListener("pause", () => showPlaying(false));
+        audio.addEventListener("ended", () => showPlaying(false));
+        audio.addEventListener("timeupdate", showTime);
+        audio.addEventListener("loadedmetadata", showTime);
+        audio.addEventListener("error", () => {
+            showPlaying(false);
+            message.textContent = "Το αρχείο αυτού του τραγουδιού δεν βρέθηκε.";
+        });
+
+        function showDance(dance) {
+            document.title = dance.name + " - Horostrata";
+            document.getElementById("name").textContent = dance.name;
+
+            const regions = dance.regions.map(region => region.name).sort((a, b) => a.localeCompare(b, "el"));
+            const details = [...regions, dance.rhythm ? "ρυθμός " + dance.rhythm : ""].filter(Boolean).join(", ");
+            document.getElementById("details").textContent = details;
+            document.getElementById("details").hidden = !details;
+
+            // Ό,τι δεν έχουμε ακόμα δεν εμφανίζεται
+            document.getElementById("description").textContent = dance.description;
+            document.getElementById("about").hidden = !dance.description;
+            if (dance.youtubeId) {
+                document.getElementById("video-frame").src =
+                    "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(dance.youtubeId);
+            }
+            document.getElementById("video").hidden = !dance.youtubeId;
+            document.getElementById("extras").hidden = !dance.description && !dance.youtubeId;
+        }
+
+        function showSongs(songs) {
+            for (const song of songs) {
+                const title = document.createElement("span");
+                title.textContent = song.title;
+                const artist = document.createElement("span");
+                artist.className = "muted";
+                artist.textContent = song.artist;
+
+                const button = document.createElement("button");
+                button.append(title, artist);
+                button.addEventListener("click", () => {
+                    selectSong(song, button);
+                    play();
+                });
+
+                const item = document.createElement("li");
+                item.appendChild(button);
+                document.getElementById("songs").appendChild(item);
+            }
+
+            if (songs.length === 0) {
+                message.textContent = "Δεν υπάρχουν τραγούδια ακόμα.";
+            } else {
+                selectSong(songs[0], document.querySelector("#songs button")); // έτοιμο, χωρίς να ξεκινήσει μόνο του
+                document.getElementById("player").hidden = false;
+            }
+        }
+
+        async function loadPage() {
+            try {
+                const dance = await getJson("/api/dances/" + encodeURIComponent(danceId));
+                const songs = await getJson("/api/dances/" + dance.id + "/songs");
+                showDance(dance);
+                showSongs(songs);
+                document.getElementById("content").hidden = false;
+            } catch (error) {
+                console.error(error);
+                document.getElementById("name").textContent = "Δεν βρέθηκε ο χορός";
+            }
+        }
+
+        loadPage();
+    </script>
+</body>
+</html>

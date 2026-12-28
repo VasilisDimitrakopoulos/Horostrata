@@ -26,6 +26,7 @@ public class Dance {
 
     private String rhythm;
     private String description;
+    private String youtubeId; // π.χ. το ΧΧΧ από το youtube.com/watch?v=ΧΧΧ
 
     @ManyToMany
     @JoinTable(
@@ -45,4 +46,6 @@ public class Dance {
     public String getName() { return name; }
     public String getRhythm() { return rhythm; }
     public String getDescription() { return description; }
+    public String getYoutubeId() { return youtubeId; }
+    public Set<Region> getRegions() { return regions; }
 }

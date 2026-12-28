@@ -45,3 +45,6 @@ VALUES (3, 1);
 
 INSERT INTO dance_region (dance_id, region_id)
 VALUES (4, 1);
+
+INSERT INTO song (title, file_name, dance_id)
+VALUES ('Πεντοζάλι 1', 'pentozali-1.mp3', 3);

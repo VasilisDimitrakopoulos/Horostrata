@@ -2,27 +2,114 @@
 <html lang="el">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Horostrata</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&amp;display=swap">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <h1>Horostrata</h1>
-    <h2>Περιοχές</h2>
-    <ul id="regions"></ul>
+    <header class="site-header">
+        <a href="/">Horostrata</a>
+    </header>
 
+    <main>
+        <h1>Διάλεξε τόπο, βρες τον χορό</h1>
+        <p class="intro">Παραδοσιακοί χοροί της Ελλάδας και τα τραγούδια τους.</p>
+        <p id="message" role="status"></p>
+
+        <div class="explorer">
+            <ul id="regions"></ul>
+            <section id="region-panel" aria-live="polite" hidden>
+                <h2 id="region-name"></h2>
+                <ul id="region-dances"></ul>
+                <p id="no-dances">Δεν έχουμε χορούς από εδώ ακόμα.</p>
+            </section>
+        </div>
+
+        <section id="all-section" hidden>
+            <h2>Όλοι οι χοροί</h2>
+            <ul id="all-dances"></ul>
+        </section>
+    </main>
+
+    <script src="api.js"></script>
     <script>
-        async function loadRegions() {
-            const response = await fetch("/api/regions");
-            const regions = await response.json();
+        // Μια γραμμή με το όνομα και τον ρυθμό, που οδηγεί στη σελίδα του χορού
+        function createDanceItem(dance) {
+            const name = document.createElement("span");
+            name.textContent = dance.name;
+            const rhythm = document.createElement("span");
+            rhythm.className = "muted";
+            rhythm.textContent = dance.rhythm;
 
-            const list = document.getElementById("regions");
-            for (const region of regions) {
-                const item = document.createElement("li");
-                item.textContent = region.name;
-                list.appendChild(item);
+            const link = document.createElement("a");
+            link.className = "dance-link";
+            link.href = "dance.html?id=" + dance.id;
+            link.append(name, rhythm);
+
+            const item = document.createElement("li");
+            item.appendChild(link);
+            return item;
+        }
+
+        function showRegion(region, dances, button) {
+            for (const other of document.querySelectorAll("#regions button")) {
+                other.setAttribute("aria-pressed", other === button);
+            }
+            document.getElementById("region-name").textContent = region.name;
+            document.getElementById("region-dances").replaceChildren(...dances.map(createDanceItem));
+            document.getElementById("no-dances").hidden = dances.length > 0;
+            document.getElementById("region-panel").hidden = false;
+        }
+
+        function countText(count) {
+            if (count === 0) return "";
+            return count === 1 ? "1 χορός" : count + " χοροί";
+        }
+
+        async function loadPage() {
+            try {
+                const regions = await getJson("/api/regions");
+                const dances = await getJson("/api/dances");
+
+                const showActions = [];
+                for (const region of regions) {
+                    // Κάθε χορός έρχεται μαζί με τις περιοχές του, οπότε αρκεί να φιλτράρουμε
+                    const regionDances = dances.filter(dance => dance.regions.some(r => r.id === region.id));
+
+                    const name = document.createElement("span");
+                    name.textContent = region.name;
+                    const count = document.createElement("span");
+                    count.className = "count";
+                    count.textContent = countText(regionDances.length);
+
+                    const button = document.createElement("button");
+                    button.append(name, count);
+                    const show = () => showRegion(region, regionDances, button);
+                    showActions.push(show);
+                    button.addEventListener("click", () => {
+                        show();
+                        // Στο κινητό οι χοροί είναι κάτω από τη λίστα, οπότε τους φέρνουμε στην οθόνη
+                        document.getElementById("region-panel").scrollIntoView({ block: "nearest" });
+                    });
+
+                    const item = document.createElement("li");
+                    item.appendChild(button);
+                    document.getElementById("regions").appendChild(item);
+                }
+
+                document.getElementById("all-dances").append(...dances.map(createDanceItem));
+                document.getElementById("all-section").hidden = false;
+
+                // Ανοίγει με την πρώτη περιοχή επιλεγμένη
+                showActions[0]?.();
+            } catch (error) {
+                console.error(error);
+                document.getElementById("message").textContent = "Κάτι πήγε στραβά. Δοκίμασε να ανανεώσεις τη σελίδα.";
             }
         }
 
-        loadRegions();
+        loadPage();
     </script>
 </body>
 </html>

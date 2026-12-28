@@ -1,0 +1,175 @@
+/* Τα χρώματα σε ένα σημείο: άλλαξέ τα εδώ και αλλάζουν παντού */
+:root {
+    --orange: #F58220;
+    --orange-light: #FFF4EA;
+    --orange-line: #F0D3B8;
+    --text: #1F1B18;
+    --muted: #635A53;
+    --line: #E6E0DB;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+    margin: 0;
+    background: #FFFFFF;
+    color: var(--text);
+    font: 17px/1.5 Manrope, system-ui, sans-serif;
+}
+
+a { color: inherit; }
+a:hover { color: #A84300; }
+:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+
+h1, h2 { margin: 0; font-weight: 700; letter-spacing: -0.02em; }
+h1 { font-size: clamp(34px, 4.4vw, 52px); line-height: 1.12; }
+h2 { font-size: 26px; line-height: 1.1; }
+
+ul, ol { margin: 0; padding: 0; list-style: none; }
+button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+
+.muted { color: var(--muted); font-size: 16px; font-weight: 400; }
+.intro { margin: 14px 0 36px; color: var(--muted); font-size: 19px; }
+
+#message { margin: 0; color: var(--muted); }
+#message:not(:empty) { padding: 16px 0; }
+
+/* Κεφαλίδα με την κορδέλα από κάτω */
+.site-header {
+    padding: 18px max(24px, calc((100% - 1072px) / 2)) 42px;
+    background: url("ribbon.svg") repeat-x left bottom, var(--orange);
+}
+
+.site-header a {
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 36px;
+    text-decoration: none;
+    color: var(--text);
+}
+
+main { max-width: 1120px; margin: 0 auto; padding: 52px 24px 72px; }
+
+/* Αρχική */
+.explorer { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; }
+#regions { flex: 1 1 280px; min-width: 0; }
+
+#regions button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 54px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    font-weight: 500;
+    text-align: left;
+}
+
+#regions button:hover { background: var(--orange-light); }
+#regions button[aria-pressed="true"] { background: var(--orange); font-weight: 700; }
+#regions .count { font-size: 15px; font-weight: 500; }
+
+#region-panel {
+    flex: 2 1 340px;
+    min-width: 0;
+    padding: 28px 32px;
+    border-radius: 8px;
+    background: var(--orange-light);
+}
+
+#region-panel h2 { margin-bottom: 12px; }
+#no-dances { margin: 0; color: var(--muted); }
+
+.dance-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+#region-dances .dance-link { min-height: 68px; border-top: 1px solid var(--orange-line); font-size: 20px; }
+
+#all-section { margin-top: 64px; }
+#all-dances {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0 32px;
+    margin-top: 16px;
+}
+#all-dances .dance-link { min-height: 60px; border-top: 2px solid var(--orange); font-size: 19px; }
+
+/* Σελίδα χορού */
+.dance-page { padding-top: 28px; }
+.dance-page h1 { margin-top: 8px; font-size: clamp(42px, 6vw, 72px); line-height: 1.1; }
+.dance-page .intro { margin: 8px 0 40px; font-size: 20px; }
+.back { display: inline-flex; align-items: center; min-height: 44px; }
+
+.dance-content { display: flex; flex-wrap: wrap; gap: 48px; align-items: flex-start; }
+.songs-section { flex: 3 1 340px; min-width: 0; }
+.extras { display: flex; flex: 2 1 300px; flex-direction: column; gap: 40px; min-width: 0; }
+.extras h2 { margin-bottom: 12px; }
+#description { margin: 0; color: var(--muted); white-space: pre-line; }
+#video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; }
+
+.player {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin: 16px 0 8px;
+    padding: 20px 24px;
+    border-radius: 8px;
+    background: var(--orange-light);
+}
+
+#play {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 60px;
+    height: 60px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--orange);
+}
+
+.player-info { flex: 1; min-width: 0; }
+.player-top { display: flex; justify-content: space-between; gap: 12px; }
+#now-title { font-size: 20px; font-weight: 600; }
+#time { flex: none; font-variant-numeric: tabular-nums; line-height: 30px; }
+
+#seek {
+    display: block;
+    width: 100%;
+    height: 24px;
+    margin: 4px 0 0;
+    appearance: none;
+    background: linear-gradient(to right, var(--orange) var(--progress, 0%), var(--orange-line) var(--progress, 0%))
+        center / 100% 6px no-repeat;
+    cursor: pointer;
+}
+#seek::-webkit-slider-thumb { appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--text); }
+#seek::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--text); }
+
+#songs button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 64px;
+    padding: 8px 24px;
+    border-bottom: 1px solid var(--line);
+    font-size: 18px;
+    text-align: left;
+}
+
+#songs button:hover { background: var(--orange-light); }
+#songs button[aria-pressed="true"] { background: var(--orange-light); font-weight: 600; }
