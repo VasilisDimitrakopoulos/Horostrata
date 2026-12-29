@@ -71,6 +71,7 @@
             try {
                 const regions = await getJson("/api/regions");
                 const dances = await getJson("/api/dances");
+                dances.sort((a, b) => a.name.localeCompare(b.name, "el")); // αλφαβητικά
 
                 const showActions = [];
                 for (const region of regions) {

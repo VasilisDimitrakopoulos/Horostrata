@@ -30,7 +30,19 @@
                             <span id="time" class="muted">0:00</span>
                         </div>
                         <div id="now-artist" class="muted"></div>
-                        <input id="seek" type="range" min="0" max="0" value="0" step="1" aria-label="Θέση στο τραγούδι">
+                        <input id="seek" class="slider" type="range" min="0" max="0" value="0" step="1" aria-label="Θέση στο τραγούδι">
+                        <div class="player-settings">
+                            <label id="volume-setting">
+                                <span>Ένταση</span>
+                                <input id="volume" class="slider" type="range" min="0" max="100" value="100" step="5">
+                                <output id="volume-text" for="volume"></output>
+                            </label>
+                            <label>
+                                <span>Ταχύτητα</span>
+                                <input id="speed" class="slider" type="range" min="50" max="150" value="100" step="5">
+                                <output id="speed-text" for="speed"></output>
+                            </label>
+                        </div>
                     </div>
                 </div>
                 <p id="message" role="status"></p>
@@ -60,6 +72,8 @@
         const audio = new Audio();
         const playButton = document.getElementById("play");
         const seek = document.getElementById("seek");
+        const volume = document.getElementById("volume");
+        const speed = document.getElementById("speed");
         const message = document.getElementById("message");
 
         // 189 δευτερόλεπτα -> "3:09"
@@ -76,6 +90,26 @@
             seek.style.setProperty("--progress", (duration ? audio.currentTime / duration * 100 : 0) + "%");
             seek.setAttribute("aria-valuetext", text);
             document.getElementById("time").textContent = text;
+        }
+
+        // Γράφει το ποσοστό δίπλα στον ρυθμιστή και βάφει την μπάρα μέχρι εκεί
+        function showSetting(slider) {
+            const text = slider.value + "%";
+            document.getElementById(slider.id + "-text").textContent = text;
+            slider.setAttribute("aria-valuetext", text);
+            slider.style.setProperty("--progress", (slider.value - slider.min) / (slider.max - slider.min) * 100 + "%");
+        }
+
+        function setVolume() {
+            audio.volume = volume.value / 100;
+            localStorage.setItem("volume", volume.value); // να μείνει ίδια και στον επόμενο χορό
+            showSetting(volume);
+        }
+
+        function setSpeed() {
+            audio.defaultPlaybackRate = speed.value / 100; // για τα επόμενα τραγούδια της λίστας
+            audio.playbackRate = speed.value / 100; // ο τόνος της μουσικής δεν αλλάζει
+            showSetting(speed);
         }
 
         function showPlaying(playing) {
@@ -100,6 +134,8 @@
 
         playButton.addEventListener("click", () => audio.paused ? play() : audio.pause());
         seek.addEventListener("input", () => { audio.currentTime = seek.value; });
+        volume.addEventListener("input", setVolume);
+        speed.addEventListener("input", setSpeed);
         audio.addEventListener("play", () => showPlaying(true));
         audio.addEventListener("pause", () => showPlaying(false));
         audio.addEventListener("ended", () => showPlaying(false));
@@ -170,6 +206,15 @@
                 document.getElementById("name").textContent = "Δεν βρέθηκε ο χορός";
             }
         }
+
+        volume.value = localStorage.getItem("volume") ?? 100;
+        setVolume();
+        setSpeed();
+
+        // Στο iPhone η ένταση αλλάζει μόνο από τα κουμπιά του κινητού, οπότε κρύβουμε τον ρυθμιστή
+        const probe = new Audio();
+        probe.volume = 0.5;
+        document.getElementById("volume-setting").hidden = probe.volume !== 0.5;
 
         loadPage();
     </script>
