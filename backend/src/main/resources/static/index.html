@@ -17,7 +17,12 @@
         <p class="intro">Παραδοσιακοί χοροί της Ελλάδας και τα τραγούδια τους.</p>
         <p id="message" role="status"></p>
 
-        <div class="explorer">
+        <div id="search-box" class="search-box" hidden>
+            <label for="search">Αναζήτηση χορού</label>
+            <input id="search" type="search" placeholder="Αναζήτηση χορού" autocomplete="off">
+        </div>
+
+        <div id="explorer" class="explorer">
             <ul id="regions"></ul>
             <section id="region-panel" aria-live="polite" hidden>
                 <h2 id="region-name"></h2>
@@ -27,7 +32,8 @@
         </div>
 
         <section id="all-section" hidden>
-            <h2>Όλοι οι χοροί</h2>
+            <h2 id="all-title">Όλοι οι χοροί</h2>
+            <p id="search-status" class="muted" role="status"></p>
             <ul id="all-dances"></ul>
         </section>
     </main>
@@ -67,6 +73,23 @@
             return count === 1 ? "1 χορός" : count + " χοροί";
         }
 
+        // "Πεντοζάλης" -> "πεντοζαλησ": χωρίς τόνους, κεφαλαία και τελικό σίγμα
+        function simplify(text) {
+            return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replaceAll("ς", "σ");
+        }
+
+        // Όσο υπάρχει κείμενο στην αναζήτηση, βλέπουμε μόνο τους χορούς που ταιριάζουν
+        function showSearch(dances) {
+            const query = simplify(document.getElementById("search").value.trim());
+            const found = dances.filter(dance => simplify(dance.name).includes(query));
+
+            document.getElementById("explorer").hidden = query !== "";
+            document.getElementById("all-title").textContent = query ? "Αποτελέσματα" : "Όλοι οι χοροί";
+            document.getElementById("all-dances").replaceChildren(...found.map(createDanceItem));
+            document.getElementById("search-status").textContent =
+                query ? countText(found.length) || "Δεν βρέθηκε χορός με αυτό το όνομα." : "";
+        }
+
         async function loadPage() {
             try {
                 const regions = await getJson("/api/regions");
@@ -99,7 +122,9 @@
                     document.getElementById("regions").appendChild(item);
                 }
 
-                document.getElementById("all-dances").append(...dances.map(createDanceItem));
+                document.getElementById("search").addEventListener("input", () => showSearch(dances));
+                document.getElementById("search-box").hidden = false;
+                showSearch(dances);
                 document.getElementById("all-section").hidden = false;
 
                 // Ανοίγει με την πρώτη περιοχή επιλεγμένη
